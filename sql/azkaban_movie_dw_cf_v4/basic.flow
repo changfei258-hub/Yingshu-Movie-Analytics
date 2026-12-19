@@ -1,0 +1,90 @@
+nodes:
+  - name: dwd_movie_detail
+    type: command
+    config:
+      command: bash /home/hadoop/ying_shu_sql/flow_v4/run_sql.sh dwd_movie_detail.sql 2026-12-09
+  - name: dws_year_overview
+    type: command
+    dependsOn:
+      - dwd_movie_detail
+    config:
+      command: bash /home/hadoop/ying_shu_sql/flow_v4/run_sql.sh dws_year_overview.sql 2026-12-09
+  - name: dws_year_schedule
+    type: command
+    dependsOn:
+      - dwd_movie_detail
+    config:
+      command: bash /home/hadoop/ying_shu_sql/flow_v4/run_sql.sh dws_year_schedule.sql 2026-12-09
+  - name: dws_year_genre
+    type: command
+    dependsOn:
+      - dws_year_overview
+    config:
+      command: bash /home/hadoop/ying_shu_sql/flow_v4/run_sql.sh dws_year_genre.sql 2026-12-09
+  - name: dws_year_region
+    type: command
+    dependsOn:
+      - dws_year_schedule
+    config:
+      command: bash /home/hadoop/ying_shu_sql/flow_v4/run_sql.sh dws_year_region.sql 2026-12-09
+  - name: dws_rate_box_band
+    type: command
+    dependsOn:
+      - dws_year_genre
+    config:
+      command: bash /home/hadoop/ying_shu_sql/flow_v4/run_sql.sh dws_rate_box_band.sql 2026-12-09
+  - name: dws_done
+    type: noop
+    dependsOn:
+      - dws_year_overview
+      - dws_year_schedule
+      - dws_year_genre
+      - dws_year_region
+      - dws_rate_box_band
+  - name: ads_year_trend
+    type: command
+    dependsOn:
+      - dws_done
+    config:
+      command: bash /home/hadoop/ying_shu_sql/flow_v4/run_sql.sh ads_year_trend.sql 2026-12-09
+  - name: ads_schedule_compare
+    type: command
+    dependsOn:
+      - dws_done
+    config:
+      command: bash /home/hadoop/ying_shu_sql/flow_v4/run_sql.sh ads_schedule_compare.sql 2026-12-09
+  - name: ads_genre_market
+    type: command
+    dependsOn:
+      - ads_year_trend
+    config:
+      command: bash /home/hadoop/ying_shu_sql/flow_v4/run_sql.sh ads_genre_market.sql 2026-12-09
+  - name: ads_rate_box_scatter
+    type: command
+    dependsOn:
+      - ads_schedule_compare
+    config:
+      command: bash /home/hadoop/ying_shu_sql/flow_v4/run_sql.sh ads_rate_box_scatter.sql 2026-12-09
+  - name: ads_region_structure
+    type: command
+    dependsOn:
+      - ads_genre_market
+    config:
+      command: bash /home/hadoop/ying_shu_sql/flow_v4/run_sql.sh ads_region_structure.sql 2026-12-09
+  - name: ads_concentration
+    type: command
+    dependsOn:
+      - ads_rate_box_scatter
+    config:
+      command: bash /home/hadoop/ying_shu_sql/flow_v4/run_sql.sh ads_concentration.sql 2026-12-09
+  - name: ads_top_movie
+    type: command
+    dependsOn:
+      - ads_region_structure
+    config:
+      command: bash /home/hadoop/ying_shu_sql/flow_v4/run_sql.sh ads_top_movie.sql 2026-12-09
+  - name: final
+    type: noop
+    dependsOn:
+      - ads_concentration
+      - ads_top_movie

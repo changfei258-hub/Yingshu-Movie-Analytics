@@ -1,0 +1,3 @@
+type=command
+dependencies=sync
+command=bash /home/hadoop/ying_shu_sql/06-check.sh 2026-12-09

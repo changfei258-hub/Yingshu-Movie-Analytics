@@ -1,0 +1,178 @@
+﻿/* ===== 基础：主题变量、舞台、页头、页脚 ===== */
+
+/* 夜间（默认）：深蓝科技风 */
+:root,
+:root[data-theme="dark"] {
+  --bg: #030a1b;
+  --bg-accent-1: rgba(36, 211, 255, .10);
+  --bg-accent-2: rgba(122, 92, 255, .10);
+  --grid-line: rgba(96, 160, 255, .07);
+  --panel: linear-gradient(160deg, rgba(13, 32, 66, .86), rgba(6, 16, 38, .72));
+  --panel-line: rgba(64, 140, 255, .26);
+  --panel-glow: 0 0 18px rgba(20, 90, 200, .18) inset;
+  --text: #d8e7ff;
+  --text-dim: #7f9dd0;
+  --text-faint: #4f6b9c;
+  --accent: #24d3ff;
+  --accent-2: #5b8cff;
+  --accent-3: #a06bff;
+  --kpi-grad: linear-gradient(180deg, #ffffff, #7dd3fc 70%, #24d3ff);
+  --cta-bg: rgba(36, 211, 255, .10);
+  --cta-line: rgba(36, 211, 255, .38);
+  --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+  /* 总览"整墙"：一块底板 + 细分隔线，卡片不再各自成框 */
+  --board: linear-gradient(160deg, rgba(13, 34, 70, .72), rgba(5, 14, 34, .55));
+  --hair: rgba(70, 145, 255, .16);
+  --hair-strong: rgba(70, 145, 255, .3);
+}
+
+/* 日间：浅蓝卡片风 */
+:root[data-theme="light"] {
+  --bg: #eaf1fb;
+  --bg-accent-1: rgba(36, 160, 255, .16);
+  --bg-accent-2: rgba(120, 90, 255, .10);
+  --grid-line: rgba(70, 120, 200, .07);
+  --panel: linear-gradient(160deg, rgba(255, 255, 255, .96), rgba(240, 246, 255, .9));
+  --panel-line: rgba(40, 110, 210, .22);
+  --panel-glow: 0 6px 18px rgba(40, 110, 210, .10);
+  --text: #12294d;
+  --text-dim: #3f5b85;
+  --text-faint: #6b83a8;
+  --accent: #0b7fd6;
+  --accent-2: #2f6fe4;
+  --accent-3: #7a4dff;
+  --kpi-grad: linear-gradient(180deg, #0a2a55, #1668c9 70%, #0b7fd6);
+  --cta-bg: rgba(11, 127, 214, .08);
+  --cta-line: rgba(11, 127, 214, .3);
+  --shadow: 0 8px 22px rgba(30, 80, 160, .12);
+  --board: linear-gradient(160deg, rgba(255, 255, 255, .94), rgba(238, 245, 255, .9));
+  --hair: rgba(40, 110, 210, .14);
+  --hair-strong: rgba(40, 110, 210, .26);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  transition: background .35s, color .35s;
+}
+
+/* 1920×1080 固定舞台，由 js/core/stage.js 等比缩放 */
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  transform-origin: center center;
+  background:
+    radial-gradient(1100px 620px at 16% 0%, var(--bg-accent-1), transparent 62%),
+    radial-gradient(900px 560px at 88% 104%, var(--bg-accent-2), transparent 62%),
+    var(--bg);
+  transition: background .35s;
+}
+
+.grid-bg {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .8;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(circle at 50% 40%, #000 55%, transparent 100%);
+}
+
+/* ===== 页头：左标识 / 中切角标题 / 右控制 ===== */
+header {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  padding: 0 26px;
+  z-index: 20;
+}
+
+header .h-left { width: 300px; display: flex; align-items: baseline; gap: 12px; }
+
+header .logo {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 8px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2) 60%, var(--accent-3));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+header .ver {
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* 中间切角标题条 */
+header .h-title {
+  position: relative;
+  flex: 1;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 10px;
+}
+
+header .h-title::before {
+  content: "";
+  position: absolute;
+  inset: 0 60px;
+  background: linear-gradient(90deg, transparent, var(--cta-bg) 20%, var(--cta-bg) 80%, transparent);
+  border-top: 1px solid var(--cta-line);
+  border-bottom: 1px solid var(--cta-line);
+  clip-path: polygon(38px 0, calc(100% - 38px) 0, 100% 100%, 0 100%);
+  opacity: .8;
+}
+
+header .h-title b {
+  position: relative;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: 6px;
+  background: linear-gradient(180deg, var(--text), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 22px rgba(36, 211, 255, .18);
+}
+
+header .h-right { display: flex; align-items: center; gap: 10px; }
+
+header .clock {
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== 页脚 ===== */
+.foot {
+  position: absolute;
+  left: 220px;
+  bottom: 6px;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+/* 日间模式：图表画布整体压暗一档，避免霓虹色在浅底上发灰 */
+:root[data-theme="light"] canvas {
+  filter: saturate(1.3) brightness(.88) contrast(1.06);
+}
+

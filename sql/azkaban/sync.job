@@ -1,0 +1,3 @@
+type=command
+dependencies=compute
+command=bash /home/hadoop/ying_shu_sql/04-sqoop_export.sh

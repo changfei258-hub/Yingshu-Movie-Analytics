@@ -1,0 +1,632 @@
+﻿/* ===== 影片检索浮层：输入 + 三维筛选 + 结果列表 + 右侧详情 ===== */
+
+.mv-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: none;
+  background: rgba(4, 8, 16, .72);
+  backdrop-filter: blur(6px);
+}
+
+.mv-mask.on { display: block; }
+
+.mv-box {
+  position: absolute;
+  left: 50%;
+  top: 8vh;
+  width: min(1080px, 92vw);
+  height: min(660px, 78vh);
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: 380px 1fr;
+  grid-template-rows: minmax(0, 1fr);
+  background: var(--board);
+  border: 1px solid var(--cta-line);
+  border-radius: 10px;
+  box-shadow: var(--shadow), 0 0 0 1px rgba(36, 211, 255, .06) inset;
+  overflow: hidden;
+}
+
+/* ---- 左：搜索与筛选 ---- */
+.mv-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-right: 1px solid var(--panel-line);
+  background: linear-gradient(180deg, rgba(36, 211, 255, .05), transparent 42%);
+}
+
+.mv-head { padding: 14px 14px 8px; }
+
+.mv-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--cta-bg);
+  border: 1px solid var(--cta-line);
+  border-radius: 20px;
+}
+
+.mv-input i {
+  font-style: normal;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.mv-input input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  font-family: inherit;
+  font-size: 14px;
+  color: var(--text);
+}
+
+.mv-input input::placeholder { color: var(--text-faint); }
+
+.mv-filters { padding: 4px 14px 10px; }
+
+.mv-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 7px;
+}
+
+.mv-row .lab {
+  width: 30px;
+  flex: none;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--text-faint);
+}
+
+.mv-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  row-gap: 6px;
+  padding-bottom: 2px;
+}
+
+.mv-chips::-webkit-scrollbar { display: none; }
+
+.mv-chip {
+  flex: none;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-family: inherit;
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--panel-line);
+  border-radius: 11px;
+  cursor: pointer;
+  transition: .18s;
+  white-space: nowrap;
+}
+
+.mv-chip:hover { color: var(--text); border-color: var(--accent); }
+
+.mv-chip.on {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.mv-count {
+  padding: 0 14px 6px;
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: .5px;
+}
+
+.mv-count b { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+.mv-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 8px 10px;
+}
+
+.mv-list::-webkit-scrollbar { width: 5px; }
+.mv-list::-webkit-scrollbar-thumb { background: var(--cta-line); border-radius: 3px; }
+
+.mv-item {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: .15s;
+}
+
+.mv-item:hover, .mv-item.on {
+  background: rgba(36, 211, 255, .08);
+  border-color: rgba(36, 211, 255, .34);
+}
+
+.mv-item .nm {
+  font-size: 13px;
+  color: var(--text);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mv-item .bx {
+  font-size: 13px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: right;
+  line-height: 1.35;
+}
+
+/* 总票房下面的重映小字：不抢主数字，但要能看见 */
+.mv-item .bx s {
+  display: block;
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--text-faint);
+  text-decoration: none;
+  letter-spacing: .2px;
+}
+
+.mv-item .sub {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  color: var(--text-faint);
+  display: flex;
+  gap: 8px;
+}
+
+.mv-item .sub em { font-style: normal; color: var(--text-dim); }
+
+/* 关键词命中主演 / 导演时的点名标签，和年份档期这些弱信息区分开 */
+.mv-item .sub .hit {
+  color: var(--accent);
+  font-size: 10px;
+  padding: 0 5px;
+  border: 1px solid rgba(36, 211, 255, .3);
+  border-radius: 8px;
+  line-height: 15px;
+}
+
+/* 同片跨年上榜时，标一下上映年，免得看成重复数据 */
+.mv-item .sub .cross { color: var(--text-faint); opacity: .85; }
+
+/* 详情里的演职员两行 */
+.mv-crew {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+
+.mv-crew b {
+  flex: none;
+  font-weight: 500;
+  color: var(--text-faint);
+  letter-spacing: 1px;
+}
+
+.mv-crew span { color: var(--text-dim); }
+.mv-crew span.dim { color: var(--text-faint); }
+
+.mv-empty {
+  padding: 26px 12px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-faint);
+  line-height: 1.9;
+}
+
+/* ---- 右：详情 ---- */
+.mv-right {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 22px;
+  overflow-y: auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.mv-right::-webkit-scrollbar { width: 5px; }
+.mv-right::-webkit-scrollbar-thumb { background: var(--cta-line); border-radius: 3px; }
+
+.mv-ph {
+  flex: 1;
+  min-height: 320px;
+  border: 1px dashed rgba(120, 160, 230, .22);
+  border-radius: 8px;
+  background: rgba(36, 211, 255, .03);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  color: var(--text-dim);
+  font-size: 13px;
+  line-height: 2;
+  text-align: center;
+}
+
+.mv-ph b { font-size: 40px; color: var(--accent); opacity: .55; letter-spacing: 4px; }
+
+.mv-name {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: 1px;
+  line-height: 1.3;
+}
+
+.mv-tags {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mv-tag {
+  padding: 2px 9px;
+  font-size: 11px;
+  color: var(--accent);
+  background: rgba(36, 211, 255, .1);
+  border: 1px solid rgba(36, 211, 255, .28);
+  border-radius: 10px;
+}
+
+.mv-tag.warm { color: #ffb454; background: rgba(255, 180, 84, .1); border-color: rgba(255, 180, 84, .3); }
+.mv-tag.pink { color: #ff5fa2; background: rgba(255, 95, 162, .1); border-color: rgba(255, 95, 162, .3); }
+.mv-tag.re { color: #9ad64b; background: rgba(154, 214, 75, .1); border-color: rgba(154, 214, 75, .3); }
+
+/* 列表第二行的「重映 N 次」 */
+.mv-item .sub .re { color: #9ad64b; }
+
+/* 详情里的上榜批次明细 */
+.mv-batch {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+
+.mv-batch b {
+  flex: none;
+  font-weight: 500;
+  color: var(--text-faint);
+  letter-spacing: 1px;
+}
+
+.mv-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+
+.mv-cell {
+  padding: 10px 12px;
+  background: rgba(120, 160, 230, .05);
+  border: 1px solid var(--panel-line);
+  border-radius: 5px;
+}
+
+.mv-cell .k {
+  font-size: 11px;
+  color: var(--text-faint);
+  letter-spacing: 1px;
+}
+
+.mv-cell .v {
+  margin-top: 3px;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.mv-cell .v s { font-size: 11px; text-decoration: none; color: var(--text-dim); font-weight: 400; margin-left: 3px; }
+
+.mv-cell .v.hl { color: var(--accent); }
+
+/* 与同年同档期均值的对比条 */
+.mv-cmp { margin-top: 20px; }
+
+.mv-cmp .t {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.mv-bar {
+  position: relative;
+  height: 30px;
+  border-radius: 4px;
+  background: rgba(120, 160, 230, .1);
+  overflow: hidden;
+}
+
+.mv-bar span {
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  opacity: .85;
+}
+
+.mv-bar em {
+  position: absolute;
+  right: 10px; top: 0;
+  line-height: 30px;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .5);
+}
+
+.mv-cmp .s {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.mv-act { margin-top: 20px; display: flex; gap: 10px; }
+
+.mv-btn {
+  height: 32px;
+  padding: 0 16px;
+  font-size: 12px;
+  font-family: inherit;
+  color: var(--bg);
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 16px;
+  cursor: pointer;
+  transition: .18s;
+}
+
+.mv-btn.ghost {
+  color: var(--text-dim);
+  background: transparent;
+  border-color: var(--cta-line);
+}
+
+.mv-btn:hover { opacity: .86; }
+
+/* 日间主题下垫一层浅色，避免深底文字发灰 */
+[data-theme="light"] .mv-box { background: #fff; }
+[data-theme="light"] .mv-left { background: linear-gradient(180deg, rgba(36, 140, 200, .08), transparent 42%); }
+
+/* 侧栏检索入口下的小提示 */
+.sa-tip {
+  margin: 6px 2px 0;
+  font-size: 10px;
+  letter-spacing: .5px;
+  color: var(--text-faint);
+  text-align: right;
+  opacity: .8;
+}
+
+
+
+
+
+/* ===================== 检索浮层增强：关注 / 对比 / 历史 ===================== */
+
+/* 输入框右侧的关注星 */
+.mv-input { position: relative; }
+.mv-favbtn {
+  position: absolute; right: 10px; top: 50%;
+  transform: translateY(-50%);
+  display: flex; align-items: center; gap: 1px;
+  font-size: 13px; font-weight: 400;
+  color: var(--text-faint);
+  cursor: pointer;
+  transition: .18s;
+  user-select: none;
+}
+.mv-favbtn:hover { color: #ffb454; }
+.mv-favbtn.on { color: #ffb454; }
+.mv-favbtn s {
+  font-size: 9px; text-decoration: none;
+  padding: 0 3px; border-radius: 6px;
+  background: rgba(255, 180, 84, .16); color: #ffb454;
+}
+
+/* 最近搜过 */
+.mv-hist {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  padding: 0 2px 6px;
+  font-size: 11px;
+  flex: none;
+}
+.mv-hist:empty { display: none; }
+.mv-hist .lb { color: var(--text-faint); letter-spacing: .5px; }
+.mv-hist i {
+  font-style: normal; cursor: pointer;
+  padding: 2px 8px; border-radius: 9px;
+  color: var(--text-dim);
+  background: rgba(120, 160, 220, .10);
+  border: 1px solid transparent;
+}
+.mv-hist i:hover { color: var(--accent); border-color: var(--cta-line); }
+.mv-hist b {
+  margin-left: auto; font-weight: 400; font-size: 10px;
+  color: var(--text-faint); cursor: pointer;
+}
+.mv-hist b:hover { color: #ff5fa2; }
+
+/* 结果行上的操作按钮：hover 才浮出来，平时不抢视线 */
+.mv-item { position: relative; }
+.mv-item .acts {
+  position: absolute; right: 10px; top: 11px;
+  display: none; gap: 6px; z-index: 2;
+}
+.mv-item:hover .acts, .mv-item .acts:has(.on) { display: flex; }
+.mv-item:hover .bx { opacity: .18; }
+.mv-item .bx { transition: .15s; }
+/* ★ / ＋ 处于常显状态时（已关注、已选入对比台），票房数字要让出按钮的位置 */
+.mv-item:has(.acts .on) .bx { padding-right: 50px; }
+.mv-item .acts b {
+  width: 20px; height: 20px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 400; cursor: pointer;
+  color: var(--text-dim);
+  background: rgba(10, 24, 52, .86);
+  border: 1px solid var(--hair-strong);
+  transition: .15s;
+}
+.mv-item .acts b:hover { color: var(--accent); border-color: var(--accent); }
+.mv-item .acts b.star.on { color: #ffb454; border-color: rgba(255, 180, 84, .6); }
+.mv-item .acts b.plus.on { color: #9ad64b; border-color: rgba(154, 214, 75, .6); }
+
+/* 底部对比工具条 */
+.mv-dock {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 10px 2px;
+  border-top: 1px solid var(--hair);
+  min-height: 34px;
+  flex: none;
+}
+.mv-dock .hint { font-size: 10.5px; color: var(--text-faint); }
+.mv-dock .n { font-size: 11px; color: var(--text-dim); flex: none; }
+.mv-dock .n b { color: var(--accent); }
+.mv-dock .picks { display: flex; gap: 5px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.mv-dock .picks i {
+  font-style: normal; font-size: 10.5px; cursor: pointer;
+  padding: 2px 7px; border-radius: 9px;
+  color: var(--text-dim);
+  background: rgba(120, 160, 220, .12);
+  max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mv-dock .picks i s { margin-left: 4px; text-decoration: none; opacity: .6; }
+.mv-dock .picks i:hover { color: #ff5fa2; }
+.mv-dock .go {
+  flex: none; cursor: pointer;
+  padding: 5px 14px; border-radius: 12px;
+  font-size: 11.5px; color: #04121f;
+  background: linear-gradient(135deg, #24d3ff, #7ef0ff);
+  border: 0; font-weight: 700;
+}
+.mv-dock .go:disabled {
+  background: rgba(120, 160, 220, .18);
+  color: var(--text-faint);
+  cursor: not-allowed;
+}
+
+/* ===================== 影片对比台 ===================== */
+.mvd-mask {
+  position: fixed; inset: 0; z-index: 120;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(2, 6, 16, .74);
+  backdrop-filter: blur(6px);
+  opacity: 0; transition: .2s;
+}
+.mvd-mask.on { opacity: 1; }
+
+.mvd-box {
+  width: min(1180px, 92vw); max-height: 86vh;
+  display: flex; flex-direction: column;
+  border-radius: 16px; overflow: hidden;
+  background: linear-gradient(160deg, rgba(12, 30, 62, .98), rgba(5, 14, 34, .98));
+  border: 1px solid var(--panel-line);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .6);
+}
+.mvd-loading { padding: 60px; text-align: center; color: var(--text-dim); font-size: 13px; }
+
+.mvd-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--hair);
+}
+.mvd-head .t { font-size: 16px; font-weight: 700; color: var(--text); letter-spacing: .5px; }
+.mvd-head .t span {
+  margin-left: 10px; font-size: 11px; font-weight: 400;
+  color: var(--text-faint); letter-spacing: 0;
+}
+.mvd-x {
+  cursor: pointer; padding: 5px 14px; border-radius: 12px;
+  font-size: 12px; color: var(--text-dim);
+  background: transparent; border: 1px solid var(--cta-line);
+}
+.mvd-x:hover { color: var(--accent); }
+
+.mvd-body { display: flex; gap: 18px; padding: 14px 20px 20px; overflow: auto; }
+.mvd-table { flex: 1; min-width: 0; }
+.mvd-side { width: 250px; flex: none; }
+
+.mvd-row {
+  display: grid;
+  grid-template-columns: 92px repeat(var(--n), minmax(0, 1fr));
+  align-items: center;
+  min-height: 34px;
+  border-bottom: 1px dashed rgba(70, 145, 255, .10);
+}
+.mvd-row .k { font-size: 11.5px; color: var(--text-faint); letter-spacing: .5px; }
+.mvd-row .v {
+  font-size: 13px; color: var(--text); padding: 0 6px;
+  font-variant-numeric: tabular-nums;
+}
+.mvd-row.text .v { font-size: 11.5px; color: var(--text-dim); line-height: 1.5; padding: 6px; }
+.mvd-row .v.best {
+  color: #04121f; font-weight: 700;
+  background: linear-gradient(135deg, #24d3ff, #7ef0ff);
+  border-radius: 8px; padding: 3px 6px;
+  display: inline-block; justify-self: start;
+}
+.mvd-row.head { border-bottom: 1px solid var(--hair-strong); min-height: 40px; }
+.mvd-row.head .mvd-col { display: flex; align-items: center; gap: 6px; padding: 0 6px; }
+.mvd-row.head .mvd-col b { font-size: 14px; color: var(--text); }
+.mvd-row.head .mvd-col .dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--c); box-shadow: 0 0 8px var(--c);
+}
+
+.mvd-row.bars { display: block; padding: 10px 0 14px; border-bottom: 1px solid var(--hair); }
+.mvd-row.bars > .k { margin-bottom: 8px; }
+.mvd-bar { display: flex; align-items: center; gap: 9px; margin-bottom: 6px; }
+.mvd-bar .nm {
+  width: 130px; flex: none; font-size: 11.5px; color: var(--text-dim);
+  text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.mvd-bar .track {
+  flex: 1; height: 10px; border-radius: 5px;
+  background: rgba(120, 160, 220, .12); overflow: hidden;
+}
+.mvd-bar .track i { display: block; height: 100%; border-radius: 5px; }
+.mvd-bar .val {
+  width: 78px; flex: none; font-size: 11.5px; color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.mvd-concl {
+  padding: 12px 14px; border-radius: 12px;
+  background: rgba(36, 211, 255, .06);
+  border: 1px solid var(--cta-line);
+}
+.mvd-concl b { display: block; font-size: 12px; color: var(--accent); margin-bottom: 8px; letter-spacing: .5px; }
+.mvd-concl p {
+  margin: 0 0 7px; font-size: 11.5px; line-height: 1.65;
+  color: var(--text-dim);
+}
+.mvd-concl p:last-child { margin-bottom: 0; }
+
+/* 日间主题 */
+[data-theme="light"] .mvd-box { background: #fff; }
+[data-theme="light"] .mvd-row .v.best { color: #fff; }

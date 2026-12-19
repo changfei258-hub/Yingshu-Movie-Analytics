@@ -1,0 +1,27 @@
+# 构建产物与依赖
+node_modules/
+target/
+*.class
+*.jar
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# 日志与临时文件
+*.log
+boot*.log
+*.tmp
+~$*
+
+# Python
+__pycache__/
+*.pyc
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# 本地环境覆盖（如自行添加）
+application-local.yml

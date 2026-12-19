@@ -1,0 +1,204 @@
+/* 第 6 屏 · 数据运维 专用样式
+   与 movie.css 分开，避免把看板主样式搅在一起 */
+
+/* 左列是"历史 + 链路"，让链路撑满剩余高度 */
+#S6 .panel.tall { display: flex; flex-direction: column; }
+#S6 .panel.tall .p-title { flex: none; }
+
+.ops-runs {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: none;
+  padding-top: 4px;
+  overflow: hidden;
+}
+
+/* --- 调度链路：ODS → DWD → DWS → ADS，四行竖排 --- */
+.ops-flow {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  margin-top: 12px;
+  padding: 4px 14px;
+  border: 1px solid var(--hair);
+  border-radius: 3px;
+  background: rgba(122, 92, 255, .05);
+}
+
+.ops-layer {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  border-bottom: 1px dashed rgba(64, 140, 255, .16);
+}
+.ops-layer:last-child { border-bottom: 0; }
+
+.ops-layer .lh {
+  width: 82px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 9px;
+  letter-spacing: .08em;
+  color: #6f8dbe;
+}
+.ops-layer .lh b { font-size: 14px; letter-spacing: .04em; color: #67e8f9; }
+.ops-layer .lh .sum { color: #8f7cf0; }
+
+.ops-layer .jobs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.ops-layer .jobs i {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 4px 8px;
+  font-style: normal;
+  font-family: Consolas, monospace;
+  font-size: 10.5px;
+  color: #9fb6e6;
+  border-radius: 2px;
+  background: rgba(36, 211, 255, .08);
+  white-space: nowrap;
+}
+.ops-layer .jobs i b { font-weight: 500; color: #fbbf24; }
+.ops-layer .jobs i.muted { color: #6f8dbe; background: rgba(122, 92, 255, .12); }
+.ops-layer .jobs i.muted b { color: #8f7cf0; }
+
+.ops-arrow { display: none; }
+
+.ops-run {
+  display: grid;
+  grid-template-columns: 56px 44px 64px 1fr 78px;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  font-size: 12px;
+  border: 1px solid var(--hair);
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(36, 211, 255, .05), transparent 62%);
+}
+
+.ops-run.head {
+  padding: 2px 10px;
+  font-size: 10px;
+  letter-spacing: .08em;
+  color: var(--fg-faint, #6f8dbe);
+  border: 0;
+  background: none;
+}
+
+.ops-run .eid { font-family: Consolas, monospace; color: #67e8f9; font-size: 13px; }
+.ops-run .ver { font-family: Consolas, monospace; color: #9fb6e6; }
+
+.ops-run .st {
+  padding: 2px 0;
+  text-align: center;
+  border-radius: 2px;
+  font-size: 11px;
+  border: 1px solid currentColor;
+}
+
+.ops-run .st.ok   { color: #34d399; background: rgba(52, 211, 153, .1); }
+.ops-run .st.bad  { color: #ff5fa2; background: rgba(255, 95, 162, .1); }
+.ops-run .st.warn { color: #fbbf24; background: rgba(251, 191, 36, .1); }
+
+.ops-run .du { position: relative; display: flex; align-items: center; gap: 8px; }
+.ops-run .du i {
+  display: block;
+  height: 5px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(36, 211, 255, .25), #24d3ff);
+}
+.ops-run .du b {
+  font-weight: 500;
+  font-size: 11px;
+  color: #d8e7ff;
+  white-space: nowrap;
+}
+
+.ops-run .tm { font-family: Consolas, monospace; font-size: 11px; color: #7f9dd0; }
+
+.ops-note {
+  margin-top: 2px;
+  padding: 12px 12px;
+  font-size: 12px;
+  line-height: 1.9;
+  color: #9fb6e6;
+  border-left: 2px solid rgba(251, 191, 36, .55);
+  background: rgba(251, 191, 36, .05);
+}
+.ops-note b { color: #fbbf24; font-weight: 600; }
+
+.ops-state {
+  padding: 22px 4px;
+  font-size: 13px;
+  line-height: 1.9;
+  color: #7f9dd0;
+}
+.ops-state.err { color: #ff5fa2; }
+
+/* --- 数据体检：2 行 × 4 列 --- */
+.ops-checks {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding-top: 4px;
+}
+
+.ops-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 11px;
+  border: 1px solid var(--hair);
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(36, 211, 255, .06), transparent 70%);
+  overflow: hidden;
+}
+
+.ops-cell .k { font-size: 10px; letter-spacing: .06em; color: #7f9dd0; }
+.ops-cell .v {
+  font-family: Consolas, monospace;
+  font-size: 20px;
+  line-height: 1.2;
+  color: #67e8f9;
+}
+.ops-cell .s { font-size: 10px; color: #6f8dbe; line-height: 1.35; }
+
+.ops-cell.warn { border-color: rgba(251, 191, 36, .5); }
+.ops-cell.warn .v { color: #fbbf24; }
+
+/* 日间主题：大屏用的是浅色字，白底上必须整体压深一档 */
+[data-theme="light"] .ops-cell .v { color: #0b7ea8; }
+[data-theme="light"] .ops-run .eid { color: #0b7ea8; }
+[data-theme="light"] .ops-layer .lh b { color: #0b7ea8; }
+[data-theme="light"] .ops-layer .lh,
+[data-theme="light"] .ops-layer .lh .sum,
+[data-theme="light"] .ops-run.head,
+[data-theme="light"] .ops-run .tm,
+[data-theme="light"] .ops-cell .k,
+[data-theme="light"] .ops-cell .s,
+[data-theme="light"] .ops-state { color: #4a6b96; }
+
+[data-theme="light"] .ops-run .ver,
+[data-theme="light"] .ops-run .du b { color: #1b3358; }
+[data-theme="light"] .ops-note { color: #3d5068; }
+[data-theme="light"] .ops-layer .jobs i {
+  color: #2c4a78;
+  background: rgba(11, 143, 214, .08);
+}
+[data-theme="light"] .ops-layer .jobs i b { color: #a35c00; }
+[data-theme="light"] .ops-layer .jobs i.muted { color: #5b6b86; background: rgba(122, 92, 255, .1); }
+[data-theme="light"] .ops-layer .jobs i.muted b { color: #6a45e0; }
+[data-theme="light"] .ops-run .du i { background: linear-gradient(90deg, rgba(11, 126, 168, .22), #0b8fd6); }
+[data-theme="light"] .ops-flow { background: rgba(122, 92, 255, .06); }

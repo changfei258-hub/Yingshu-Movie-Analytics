@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <title>映数 · 中国电影票房与口碑数据分析平台</title>
+  <link rel="icon" href="data:," />
+
+  <!-- 第三方库：本地文件，断网也能开 -->
+  <script src="echarts.min.js"></script>
+
+  <!-- 样式：base 主题变量 → layout 布局 → widgets 组件 -->
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/widgets.css" />
+  <link rel="stylesheet" href="css/movie.css" />
+  <link rel="stylesheet" href="css/ops.css" />
+  <link rel="stylesheet" href="css/insight.css" />
+
+  <!-- 门禁：没令牌就回登录页。放在 head 里同步执行，避免先闪一下界面再跳走 -->
+  <script>
+    (function () {
+      var t = sessionStorage.getItem("ys_token") || localStorage.getItem("ys_token");
+      if (!t) location.replace("login.html");
+    })();
+  </script>
+</head>
+<body>
+<div id="stage">
+  <div class="grid-bg"></div>
+
+  <!-- ===== 页头 ===== -->
+  <header>
+    <div class="h-left">
+      <div class="logo">映数</div>
+      <div class="ver">YINGSHU · BI</div>
+    </div>
+
+    <div class="h-title">
+      <b>中国电影票房与口碑数据分析平台</b>
+    </div>
+
+    <div class="h-right">
+      <button class="ctl" id="btnRefresh"><i>⟳</i><span>刷新</span></button>
+      <button class="ctl" id="btnExport"><i>⤓</i><span>截图</span></button>
+      <button class="ctl" id="btnCsv"><i>⇩</i><span>明细</span></button>
+      <button class="ctl" id="btnReport"><i>▤</i><span>报告</span></button>
+      <button class="ctl" id="btnTheme"><i>◐</i><span>夜间</span></button>
+      <button class="ctl" id="btnPlay"><i>▶</i><span>轮播</span></button>
+      <button class="ctl" id="btnFull"><i>⛶</i><span>全屏</span></button>
+      <button class="ctl" id="btnLogout"><i>⏻</i><span id="whoName">cf</span></button>
+      <div class="clock" id="clock"></div>
+    </div>
+  </header>
+
+  <!-- ===== 左侧：搜影片 + 组件目录（条目由 js/core/stage.js 生成） ===== -->
+  <aside id="side">
+    <div class="side-search">
+      <input id="q" type="text" placeholder="搜影片 · 片名/类型/年份/档期" autocomplete="off" readonly />
+    </div>
+    <div class="side-cap">组 件 目 录</div>
+  </aside>
+
+  <!-- ===== 主内容区 ===== -->
+  <main id="main">
+
+    <!-- 00 全站总览：一条 KPI 带 + 五个板块的缩略卡，整块是一张"墙" -->
+    <section class="screen" id="POV">
+      <div class="home">
+        <div class="kpi thin" id="kpiBox"></div>
+        <div class="deck" id="deck"></div>
+      </div>
+    </section>
+
+    <!-- 01 市场大盘 -->
+    <section class="screen" id="S1">
+      <div class="grid g3">
+        <div class="panel wide">
+          <div class="p-title"><b>票房总量 vs 观影人次</b><span>人次为双轴 · 2026 为不完整年度</span></div>
+          <div class="chart" id="c1a" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>2019 年 639.0 亿是十二年峰值，2020 年影院停业 178 天、大片集体撤档，大盘直接掉到 198.9 亿；2023 年票房回到 548.1 亿，观影人次却只有 12.96 亿，比 2019 年的 17.22 亿少了 4 亿多。</p><p class="n-c"><b>结论</b>票房总量已经恢复，增长动力却从「更多人次」换成了「更贵票价」。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>市场集中度 CR4 / CR10</b><span>前 4 / 前 10 名票房占比 %</span></div>
+          <div class="chart" id="c1b" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>CR4 从 2015 年的 18.2% 一路升到 2025 年的 50.5%，CR10 从 35.5% 升到 65.5%；2020 年疫情后小片供给断裂，CR4 一步跳到 43.6%，说明集中度对供给冲击极其敏感。</p><p class="n-c"><b>结论</b>头部通吃已经成型，中腰部影片的排片和档期空间被持续挤压。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>票价 × 上映片数</b><span>气泡大小 = 年度票房</span></div>
+          <div class="chart" id="c2a" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>平均票价从 34.33 元涨到 40.96 元（+19.3%），而每年进榜影片数始终在 283—304 部之间几乎不动；2020 年票价冲到 47.60 元，是因为停业后只有高票价的重磅片能上映。</p><p class="n-c"><b>结论</b>供给量已到天花板，票房增量只能来自单价，而单价正在见顶。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>均价与片数轨迹</b><span>元 / 部</span></div>
+          <div class="chart" id="c2b" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>均价走的是阶梯上行（2015 年 34.33 → 2024 年 40.13 → 2026 年 40.96），片数走的是一条几乎水平的线，两条轨迹的背离就是十二年市场的全部结构变化。</p><p class="n-c"><b>结论</b>票价是唯一稳定的增长变量，2024 年后已连续三年停在 40 元附近。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>年度平均评分</b><span>有评分影片均值</span></div>
+          <div class="chart" id="c1c" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>年度均分从 5.95 升到 7.19，但同期总票房并没有同步上升；2026 年 7.19 分是在 107 部有评分样本上算出来的，头部新片补抓后样本更偏「大片」，均值自然被抬高。</p><p class="n-c"><b>结论</b>评分上升是样本结构效应，不能读成「电影质量变好了」。</p></div>
+        </div>
+      </div>
+      <div class="screen-sum"><span class="t">本屏结论</span><p>票房这十二年其实没涨，涨的是票价。疫情前 639 亿是顶，2020 年停业 178 天砸到 199 亿，后来靠涨价补回来，人却没回来，钱还越来越往头部几家集中。</p></div>
+    </section>
+
+    <!-- 02 档期与类型 -->
+    <section class="screen" id="S2">
+      <div class="grid g2">
+        <div class="panel">
+          <div class="p-title"><b>档期票房占比（百分比堆叠）</b><span>逐年结构 · 未知档期已剔除</span></div>
+          <div class="chart" id="c3a" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>十二年间平日档贡献 1,737.2 亿，是总量最大的板块，但场均只有 13.4 人次；春节档只用 293 部片就拿到 1,305.2 亿，场均 17.4 人次，是全档期最高。</p><p class="n-c"><b>结论</b>平日档是「多片低效」的底盘，春节档是「少片高产」的尖峰。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>类型市场河流图</b><span>主类型 · 年度票房流量（亿元）</span></div>
+          <div class="chart" id="c4a" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>剧情片 1,012 部吃掉 2,206.1 亿，单片 2.18 亿；动作片只有 280 部却拿到 1,041.2 亿，单片 3.72 亿，是剧情片的 1.7 倍。</p><p class="n-c"><b>结论</b>剧情撑供给、动作提效率，两者在结构里扮演完全不同的角色。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>档期效率</b><span>X 平均评分 · Y 场均人次 · 大小 累计票房</span></div>
+          <div class="chart" id="c3b" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>元旦档场均 19.7 人次最高，但全年只有 178.3 亿、142 部片；国庆 17.7、春节 17.4 紧随其后，平日档 13.4 最低，档期长度与上座效率呈明显反向。</p><p class="n-c"><b>结论</b>短档期靠爆发、长档期靠总量，选档期本质是在「效率」和「盘子」之间取舍。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>类型累计票房排行</b><span>十二年合计</span></div>
+          <div class="chart" id="c4b" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>累计票房前三被剧情（2,206.1 亿）、喜剧（1,120.5 亿）、动作（1,041.2 亿）占据；悬疑 63 部只有 67.6 亿、均分 5.12，是口碑最差的主类型。</p><p class="n-c"><b>结论</b>类型的天花板由口碑决定，悬疑是典型的高风险类型。</p></div>
+        </div>
+      </div>
+      <div class="screen-sum"><span class="t">本屏结论</span><p>档期决定什么时候收钱，类型决定收多少：春节档一部片顶平日四部半，动作片单片比剧情片贵七成。</p></div>
+    </section>
+
+    <!-- 03 口碑与分档 -->
+    <section class="screen" id="S3">
+      <div class="grid g3">
+        <div class="panel">
+          <div class="p-title"><b>口碑 × 票房 六象限</b><span>高票房门槛 5 亿元</span></div>
+          <div class="chart" id="c5a" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>2,454 部有评分影片里 2,180 部（88.8%）落在低票房区，高票房只有 274 部；更关键的是低口碑高票房有 129 部，反而多于高口碑高票房的 87 部。</p><p class="n-c"><b>结论</b>口碑不决定能不能大卖，只决定下限；上限靠档期和 IP。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>各口碑档冲高票房转化率</b><span>7 分及格线效应</span></div>
+          <div class="chart" id="c5b" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>低口碑冲进 5 亿以上的转化率只有 8.4%，跨过 7.0 分后升到 18.6%（翻倍），但 7.5 分以上又回落到 14.3%，因为高分片里文艺片和作者电影占比变大。</p><p class="n-c"><b>结论</b>口碑投入的边际收益在 7.0—7.5 分区间最大，再往上买的是口碑不是票房。</p></div>
+        </div>
+        <div class="panel tall">
+          <div class="p-title"><b>2,454 条影片评分—票房散点</b><span>2,166 部影片 · 重映批次淡化为底色</span></div>
+          <div class="chart" id="c5c" style="height:754px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>散点呈明显漏斗形：6 分区票房从不足 1 亿到 154 亿全跨度铺开，8 分以上反而挤在 1—10 亿；2,454 条记录对应 2,166 部影片，288 个重映批次已淡化为底色点。</p><p class="n-c"><b>结论</b>低分不封顶、高分有上限，评分回答不了「能卖多大」。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>评分档 × 票房档 分布热力</b><span>影片数量</span></div>
+          <div class="chart" id="c6a" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>8 分以上影片冲进 30 亿以上的概率是 2.4%（9/379），6 分以下只有 0.1%（1/937），相差 24 倍；但 6 分以下仍有 52 部过 5 亿，说明低分不是死刑。</p><p class="n-c"><b>结论</b>高口碑把爆款概率提高一个数量级，却换不来确定性。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>各评分档平均票房</b><span>亿元 · 5 亿为高票房线</span></div>
+          <div class="chart" id="c6b" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>各评分档平均票房在 7.5—8 分见顶（3.40 亿），8 分以上回落到 2.90 亿，比 7—7.5 分的 3.16 亿还低；分布形状是单峰而不是单调上升。</p><p class="n-c"><b>结论</b>票房均值的最优点在 7.5—8 分，追高分反而牺牲商业回报。</p></div>
+        </div>
+      </div>
+      <div class="screen-sum"><span class="t">本屏结论</span><p>评分只能保命，不能造爆款：7 分以下破 5 亿的不到一成，过了 7 分翻一倍到 18.6%，再往上就不涨了。</p></div>
+    </section>
+
+    <!-- 04 结构与集中 -->
+    <section class="screen" id="S4">
+      <div class="grid g2">
+        <div class="panel">
+          <div class="p-title"><b>国产 vs 进口 票房构成</b><span>堆叠面积 · 亿元</span></div>
+          <div class="chart" id="c7a" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>国产份额 2015 年 69.0%、2025 年 66.1%，十二年始终锁在六到七成；2020—2023 年进口片撤档，国产占比一度冲到 80% 以上，那是供给空窗而不是竞争力变化。</p><p class="n-c"><b>结论</b>国产与进口的份额格局其实很稳，疫情三年的 80% 才是异常值。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>份额与口碑对比</b><span>国产份额 % / 双方平均评分</span></div>
+          <div class="chart" id="c7b" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>进口片年均分 7.1—7.3，比国产片的 5.3—6.1 高出约 1 分，可它的数量从 118 部降到 63 部、份额始终在 31%—34% 徘徊，疫情后也没能收复。</p><p class="n-c"><b>结论</b>口碑优势换不来份额，进口片的天花板由引进配额和档期决定。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>票房累计集中曲线（洛伦兹）</b><span>横轴：影片累计占比 %</span></div>
+          <div class="chart" id="c8a" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>前 10 部影片的票房占比从 2015 年的 35.5% 升到 2025 年的 65.5%，曲线随之明显变弯；2025 年《哪吒之魔童闹海》一部就吃掉 154.46 亿，把长尾压得更薄。</p><p class="n-c"><b>结论</b>大盘高度依赖少数爆款，长尾影片几乎不再贡献票房。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>赫芬达尔指数 HHI</b><span>越高越集中 · 2025 因超级爆款冲高</span></div>
+          <div class="chart" id="c8b" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>HHI 从 2015 年的 196 升到 2025 年的 1,101，2026 年又回落到 486；2020 年因供给收缩跳到 638，2021—2023 稳定在 330—530 的区间。</p><p class="n-c"><b>结论</b>集中度长期上行，但单部超级爆款会让年度指数剧烈跳动。</p></div>
+        </div>
+      </div>
+      <div class="screen-sum"><span class="t">本屏结论</span><p>盘子大小没变，切法变了：国产进口一直六比三，但前十名已经拿走六成五，中小片越来越挤。</p></div>
+    </section>
+
+    <!-- 05 头部与榜单 -->
+    <section class="screen" id="S5">
+      <div class="grid g2">
+        <div class="panel">
+          <div class="p-title"><b>年度票房榜 TOP20</b><span id="topYearTag">2025</span>
+            <span id="yearBtns" style="margin-left:auto;display:flex;gap:6px"></span>
+          </div>
+          <div class="chart" id="c10a" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>2025 年榜首《哪吒之魔童闹海》154.46 亿，是第二名《唐探 1900》36.12 亿的 4.3 倍；2026 年头部明显平均（44.21 / 24.20 / 23.46 / 20.78），没有一枝独秀。</p><p class="n-c"><b>结论</b>超级爆款不可复制，健康的市场是多部 20—40 亿而不是一部 150 亿。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>榜单影片：票房 × 评分</b><span>颜色深浅 = 排名</span></div>
+          <div class="chart" id="c10b" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>近两年 20 强里评分从 5.2 铺到 9.3，低分片（<6 分）2025 年占 4 席、2026 年占 3 席，靠的全是档期红利和系列 IP。</p><p class="n-c"><b>结论</b>能进 TOP20 的片，评分从来不是门槛。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>年度 20 强的档期选择</b><span>X 影片数 · Y 平均票房 · 大小 累计票房</span></div>
+          <div class="chart" id="c9a" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>2025 年春节档 5 部进榜、单片均值 43.62 亿，暑期档 7 部进榜、均值只有 11.78 亿；2026 年暑期 8 部、均值 13.14 亿，结构没变。</p><p class="n-c"><b>结论</b>春节是豪赌档（少数片吃大头），暑期是走量档（多片分食）。</p></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>各档期头部影片票房分布</b><span>箱型区间</span></div>
+          <div class="chart" id="c9b" style="height:310px"></div>
+          <div class="pnl-note"><p class="n-a"><b>分析</b>头部影片的档期分布箱体以春节档最宽（约 8—45 亿），中位数并不高、上须却拉得很长；元旦与贺岁档的箱体最窄，几乎挤在 0—9 亿。</p><p class="n-c"><b>结论</b>春节档收益与风险同时最大，只适合有 IP 和卡司的重磅片。</p></div>
+        </div>
+      </div>
+      <div class="screen-sum"><span class="t">本屏结论</span><p>现在是一部片子定生死：2025 年冠军是第二名的四倍多，进榜靠春节档和系列 IP，不靠口碑。</p></div>
+    </section>
+
+    <!-- 06 数据运维：数仓现在还活着吗、跑得干不干净（Azkaban 实时状态） -->
+    <section class="screen" id="S6">
+      <div class="grid g3">
+        <div class="panel tall">
+          <div class="p-title"><b>Azkaban 执行历史</b><span>最近 5 次 · movie_dw_cf_v4 / flow basic</span></div>
+          <div class="ops-runs" id="opsRuns"></div>
+          <div class="ops-flow" id="opsFlow"></div>
+        </div>
+        <div class="panel wide">
+          <div class="p-title"><b>最新一次成功执行：各节点耗时</b><span id="opsNodeTag">读取中 …</span></div>
+          <div class="chart" id="c11a" style="height:310px"></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>ADS 表实时行数</b><span>count(1) · 条长按 log 缩放</span></div>
+          <div class="chart" id="c11b" style="height:310px"></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>数据体检</b><span>口径自检 · 与设计文档同源</span></div>
+          <div class="ops-checks" id="opsChecks" style="grid-template-columns:repeat(2,1fr)"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 07 结论与建议：把前面的图收成结论，再反推"什么样的片该定什么档" -->
+    <section class="screen" id="S7">
+      <div class="grid g2">
+        <div class="panel tall">
+          <div class="p-title"><b>分析总结</b><span>八条结论 · 全部由 ADS 表现算，不写死文案</span></div>
+          <div class="ins-list" id="insList"></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>上映建议</b><span>选档期 / 类型 / 预期口碑 → 看历史同类影片的分布</span></div>
+          <div class="adv-box" id="advBox"></div>
+        </div>
+        <div class="panel">
+          <div class="p-title"><b>档期效率对照</b><span>单片平均票房（亿元）· 选中的档期高亮</span></div>
+          <div class="chart" id="c12a" style="height:310px"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="ticker"></div>
+  <div class="foot">数据源：Hive 数仓 movie_dw_cf → MySQL movie_ads_cf（七张 ADS 表 + 影片明细 dim_movie_cf）· 后端 Spring Boot 实时查询 · 类型取主类型，未知档期已剔除 · / 或 Ctrl+K 搜影片 · ← → 翻屏 · 数字键直达 · 点面板标题可放大 · Esc 回总览 · 更新于 <span id="updTime">--:--:--</span></div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

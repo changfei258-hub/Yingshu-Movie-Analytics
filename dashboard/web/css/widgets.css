@@ -1,0 +1,154 @@
+/* ===== 组件：KPI 指标卡、控制按钮、跑马灯 ===== */
+
+/* ---- KPI 一排大数字 ---- */
+.kpi {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.kpi .cell {
+  position: relative;
+  padding: 14px 18px 12px;
+  background: var(--panel);
+  border: 1px solid var(--panel-line);
+  border-radius: 4px;
+  box-shadow: var(--panel-glow);
+  overflow: hidden;
+}
+
+/* 底部一条渐变进度装饰 */
+.kpi .cell .bar {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 8px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(120, 160, 230, .16);
+  overflow: hidden;
+}
+
+.kpi .cell .bar s {
+  display: block;
+  height: 100%;
+  width: 60%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 10px var(--accent);
+}
+
+.kpi .cell .k {
+  font-size: 12px;
+  color: var(--text-dim);
+  letter-spacing: 2px;
+}
+
+.kpi .cell .v {
+  margin-top: 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi .cell .v em {
+  font-style: normal;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  background: var(--kpi-grad);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 12px rgba(36, 211, 255, .25));
+}
+
+.kpi .cell .v i {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 1px;
+}
+
+/* ---- 页头控制按钮 ---- */
+.ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  font-size: 12px;
+  color: var(--text-dim);
+  background: var(--cta-bg);
+  border: 1px solid var(--cta-line);
+  border-radius: 15px;
+  cursor: pointer;
+  transition: .2s;
+  font-family: inherit;
+}
+
+.ctl:hover { color: var(--text); border-color: var(--accent); }
+
+.ctl.on {
+  color: var(--bg);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.ctl i { font-style: normal; font-size: 12px; }
+
+/* ---- 右下角浮层提示 ---- */
+.toast {
+  position: absolute;
+  right: 24px;
+  bottom: 74px;
+  max-width: 560px;
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--board);
+  border: 1px solid var(--cta-line);
+  border-left: 3px solid var(--accent);
+  border-radius: 6px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: .28s;
+  pointer-events: none;
+  z-index: 70;
+}
+
+.toast.on { opacity: 1; transform: translateY(0); }
+
+/* ---- 底部跑马灯 ---- */
+.ticker {
+  position: absolute;
+  left: 220px;
+  right: 18px;
+  bottom: 32px;
+  height: 26px;
+  overflow: hidden;
+  border-top: 1px solid var(--panel-line);
+  /* 左右各留 40px 渐隐，跑马灯滚到边界不会硬切一半字 */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+          mask-image: linear-gradient(90deg, transparent 0, #000 40px, #000 calc(100% - 40px), transparent 100%);
+}
+
+.ticker div {
+  display: flex;
+  gap: 34px;
+  font-size: 12px;
+  color: var(--text-dim);
+  line-height: 26px;
+  white-space: nowrap;
+  animation: mv 30s linear infinite;
+}
+
+@keyframes mv {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+.ticker b {
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,2 @@
+type=command
+command=bash -lc "export HADOOP_USER_NAME=hadoop; hive --hivevar dt=2026-12-09 -f /home/hadoop/ying_shu_sql/02-装载与计算_cf.sql"

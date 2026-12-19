@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<title>登录 · 映数</title>
+<link rel="icon" href="data:," />
+<script>
+  // 进页面先把主题定下来，避免先闪一帧深色再变白（和主站共用同一个 key）
+  (function () {
+    var t = "dark";
+    try { t = localStorage.getItem("yingshu.theme") || "dark"; } catch (e) {}
+    document.documentElement.dataset.theme = t === "light" ? "light" : "dark";
+  })();
+</script>
+<style>
+  /* 登录页的主题变量和主站同一套取值，切到日间进看板不会突然变脸 */
+  :root {
+    --bg: #04070f;
+    --text: #d8e7ff;
+    --text-dim: #6d8cba;
+    --text-faint: #3f5d8a;
+    --accent: #24d3ff;
+    --accent-2: #4be0ff;
+    --grid: rgba(36, 120, 255, .07);
+    --glow-a: rgba(16, 92, 220, .26);
+    --glow-b: rgba(0, 190, 220, .16);
+    --card-bg: linear-gradient(160deg, rgba(13, 32, 66, .92), rgba(6, 16, 38, .92));
+    --card-shadow: 0 0 40px rgba(20, 90, 200, .22) inset, 0 20px 60px rgba(0, 0, 0, .5);
+    --line: rgba(64, 140, 255, .3);
+    --line-soft: rgba(64, 140, 255, .26);
+    --input-bg: rgba(4, 14, 32, .85);
+    --input-placeholder: #33496e;
+    --chip-bg: rgba(16, 48, 100, .4);
+    --chip-text: #79a6dd;
+    --logo: linear-gradient(180deg, #eaf6ff, #4fb4ff 70%, #1e6bd8);
+    --btn-text: #04101f;
+    --on-btn: #0b7fd6;
+  }
+
+  [data-theme="light"] {
+    --bg: #eef5fd;
+    --text: #12294d;
+    --text-dim: #4a6d96;
+    --text-faint: #7d94b8;
+    --accent: #0b8fd6;
+    --accent-2: #17b8ea;
+    --grid: rgba(40, 110, 210, .085);
+    --glow-a: rgba(16, 120, 220, .14);
+    --glow-b: rgba(0, 190, 220, .12);
+    --card-bg: linear-gradient(160deg, rgba(255, 255, 255, .96), rgba(240, 247, 255, .98));
+    --card-shadow: 0 0 30px rgba(20, 90, 200, .1) inset, 0 18px 44px rgba(20, 70, 140, .16);
+    --line: rgba(40, 110, 210, .26);
+    --line-soft: rgba(40, 110, 210, .2);
+    --input-bg: #ffffff;
+    --input-placeholder: #9db4d2;
+    --chip-bg: rgba(11, 143, 214, .09);
+    --chip-text: #2f6fa8;
+    --logo: linear-gradient(180deg, #1a4f86, #0b8fd6 70%, #0a6ab0);
+    --btn-text: #ffffff;
+    --on-btn: #0b7fd6;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    transition: background .3s, color .3s;
+  }
+  /* 背景：网格 + 两团冷光，和主站同一套观感 */
+  .bg-grid {
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 42px 42px;
+    pointer-events: none;
+  }
+  .bg-glow {
+    position: fixed; width: 900px; height: 900px; border-radius: 50%;
+    filter: blur(90px); pointer-events: none;
+  }
+  .bg-glow.a { left: -260px; top: -300px; background: var(--glow-a); }
+  .bg-glow.b { right: -320px; bottom: -380px; background: var(--glow-b); }
+
+  /* 右上角日夜切换：和看板页头那个按钮同一套图标语义 */
+  #themeBtn {
+    position: fixed; right: 26px; top: 22px; z-index: 9;
+    display: flex; align-items: center; gap: 7px;
+    height: 34px; padding: 0 14px;
+    font: inherit; font-size: 12px; letter-spacing: 1px;
+    color: var(--text-dim);
+    background: transparent;
+    border: 1px solid var(--line-soft);
+    border-radius: 17px;
+    cursor: pointer;
+    transition: .2s;
+  }
+  #themeBtn:hover { color: var(--accent); border-color: var(--accent); }
+  #themeBtn i { font-style: normal; font-size: 14px; }
+
+  .wrap {
+    position: relative;
+    width: 1180px; max-width: 94vw;
+    display: grid; grid-template-columns: 1.15fr .85fr;
+    gap: 64px; align-items: center;
+  }
+
+  /* ---------- 左：品牌 ---------- */
+  .brand .logo {
+    font-size: 62px; font-weight: 700; letter-spacing: 12px;
+    background: var(--logo);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    line-height: 1.1;
+  }
+  .brand .en {
+    margin-top: 6px; font-size: 12px; letter-spacing: 6px;
+    color: var(--text-faint); opacity: .95;
+  }
+  .brand h1 {
+    margin: 26px 0 10px; font-size: 25px; font-weight: 600; letter-spacing: 2px;
+    color: var(--text);
+  }
+  .brand p.sub { margin: 0; font-size: 13px; line-height: 2; color: var(--text-dim); max-width: 520px; }
+
+  .facts { display: flex; gap: 34px; margin: 34px 0 30px; }
+  .fact .v {
+    font-size: 30px; font-weight: 700; color: var(--accent); font-family: Consolas, monospace;
+    text-shadow: 0 0 18px rgba(36, 211, 255, .35);
+  }
+  [data-theme="light"] .fact .v { text-shadow: none; }
+  .fact .v small { font-size: 13px; margin-left: 3px; color: var(--text-dim); }
+  .fact .k { font-size: 11px; color: var(--text-faint); letter-spacing: 2px; margin-top: 4px; }
+
+  .stack { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stack span {
+    font-size: 11px; letter-spacing: 1px; color: var(--chip-text);
+    border: 1px solid var(--line); border-radius: 2px;
+    padding: 4px 10px; background: var(--chip-bg);
+  }
+
+  /* ---------- 右：登录卡 ---------- */
+  .card {
+    position: relative;
+    padding: 34px 34px 28px;
+    background: var(--card-bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    box-shadow: var(--card-shadow);
+  }
+  /* 左上右下两个切角描边 */
+  .card::before, .card::after {
+    content: ""; position: absolute; width: 18px; height: 18px;
+  }
+  .card::before { left: -1px; top: -1px; border-left: 2px solid var(--accent); border-top: 2px solid var(--accent); }
+  .card::after { right: -1px; bottom: -1px; border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent); }
+
+  .card h2 {
+    margin: 0 0 4px; font-size: 18px; letter-spacing: 3px; color: var(--text);
+    display: flex; align-items: center; gap: 9px;
+  }
+  .card h2::before { content: "◆"; font-size: 10px; color: var(--accent); }
+  .card .hint { margin: 0 0 24px; font-size: 11px; color: var(--text-faint); letter-spacing: 1px; }
+
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block; font-size: 11px; color: var(--text-dim); letter-spacing: 2px; margin-bottom: 7px;
+  }
+  .field input {
+    width: 100%; height: 42px; padding: 0 12px;
+    background: var(--input-bg);
+    border: 1px solid var(--line-soft); border-radius: 2px;
+    color: var(--text); font-size: 14px; letter-spacing: 1px; outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .field input::placeholder { color: var(--input-placeholder); }
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(36, 211, 255, .25), 0 0 18px rgba(36, 211, 255, .12) inset;
+  }
+  [data-theme="light"] .field input:focus { box-shadow: 0 0 0 2px rgba(11, 143, 214, .18); }
+
+  .row { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 20px; }
+  .row label { font-size: 11px; color: var(--text-dim); display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .row input[type="checkbox"] { accent-color: var(--accent); }
+  .row .tip { font-size: 11px; color: var(--text-faint); }
+
+  button.ok {
+    width: 100%; height: 44px; border: 0; border-radius: 2px; cursor: pointer;
+    font-size: 14px; letter-spacing: 6px; font-weight: 600; color: var(--btn-text);
+    background: linear-gradient(90deg, var(--on-btn), var(--accent-2));
+    box-shadow: 0 0 22px rgba(36, 211, 255, .3);
+    transition: filter .2s, transform .1s;
+  }
+  button.ok:hover { filter: brightness(1.08); }
+  button.ok:active { transform: translateY(1px); }
+  button.ok:disabled { filter: grayscale(.6) brightness(.7); cursor: wait; }
+
+  .msg {
+    height: 18px; margin-top: 12px; font-size: 12px; letter-spacing: 1px;
+    color: #ff5fa2; opacity: 0; transition: opacity .2s;
+  }
+  .msg.on { opacity: 1; }
+  .msg.ok { color: #0f9d75; }
+
+  .foot-note {
+    margin-top: 20px; padding-top: 14px; border-top: 1px dashed var(--line-soft);
+    font-size: 11px; line-height: 1.9; color: var(--text-faint);
+  }
+  .foot-note b { color: var(--text-dim); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-glow a"></div>
+<div class="bg-glow b"></div>
+
+<button id="themeBtn" title="切换日间 / 夜间"><i>◐</i><span>夜间</span></button>
+
+<div class="wrap">
+  <!-- 左：品牌与项目信息 -->
+  <div class="brand">
+    <div class="logo">映数</div>
+    <div class="en">YINGSHU · CINEMA INTELLIGENCE</div>
+
+    <h1>中国电影票房与口碑数据分析平台</h1>
+    <p class="sub">
+      以 Hive 四层数仓沉淀 2015—2026 年票房、人次、评分与档期数据，
+      经 Azkaban 编排调度、MySQL 回流服务，最终由 Spring Boot 提供接口、ECharts 渲染大屏。
+    </p>
+
+    <div class="facts">
+      <div class="fact"><div class="v">3,523<small>部</small></div><div class="k">进榜影片</div></div>
+      <div class="fact"><div class="v">5,469.4<small>亿</small></div><div class="k">累计票房</div></div>
+      <div class="fact"><div class="v">12<small>年</small></div><div class="k">数据跨度</div></div>
+    </div>
+
+    <div class="stack">
+      <span>Hive 数仓</span><span>Azkaban 调度</span><span>Spark</span>
+      <span>MySQL 回流</span><span>Spring Boot</span><span>ECharts</span>
+    </div>
+  </div>
+
+  <!-- 右：登录 -->
+  <form class="card" id="loginForm" autocomplete="off">
+    <h2>系统登录</h2>
+    <p class="hint">请使用平台分配的账号进入数据看板</p>
+
+    <div class="field">
+      <label for="u">账　号</label>
+      <input id="u" name="u" type="text" placeholder="请输入账号" spellcheck="false" />
+    </div>
+
+    <div class="field">
+      <label for="p">密　码</label>
+      <input id="p" name="p" type="password" placeholder="请输入密码" />
+    </div>
+
+    <div class="row">
+      <label><input type="checkbox" id="rm" checked /> 记住账号</label>
+      <span class="tip">课程设计演示账号</span>
+    </div>
+
+    <button class="ok" type="submit" id="btn">登 录</button>
+    <div class="msg" id="msg"></div>
+
+    <div class="foot-note">
+      演示账号 <b>cf</b> / <b>123456</b>　访客账号 <b>demo</b> / <b>123456</b><br />
+      登录成功后进入 8 屏看板；无账号请联系管理员分配。
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  var KEY = "ys_token", NAME = "ys_user";
+  var TKEY = "yingshu.theme";
+  var form = document.getElementById("loginForm");
+  var btn = document.getElementById("btn");
+  var msg = document.getElementById("msg");
+  var u = document.getElementById("u");
+  var p = document.getElementById("p");
+
+  /* ---------- 日夜切换：改 <html data-theme>，写回和看板同一个 key ---------- */
+  var tBtn = document.getElementById("themeBtn");
+  function paintTheme(t) {
+    t = t === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = t;
+    tBtn.querySelector("i").textContent = t === "light" ? "☀" : "◐";
+    tBtn.querySelector("span").textContent = t === "light" ? "日间" : "夜间";
+  }
+  paintTheme(document.documentElement.dataset.theme);
+  tBtn.onclick = function () {
+    var next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+    paintTheme(next);
+    try { localStorage.setItem(TKEY, next); } catch (e) {}
+  };
+
+  // 已登录就直接进看板，不用重复输密码
+  if (sessionStorage.getItem(KEY) || localStorage.getItem(KEY)) {
+    location.replace("index.html");
+    return;
+  }
+  var saved = localStorage.getItem(NAME + "_last");
+  if (saved) u.value = saved;
+
+  function say(text, ok) {
+    msg.textContent = text;
+    msg.className = "msg on" + (ok ? " ok" : "");
+  }
+
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var user = u.value.trim(), pass = p.value;
+    if (!user) { say("请输入账号"); u.focus(); return; }
+    if (!pass) { say("请输入密码"); p.focus(); return; }
+
+    btn.disabled = true;
+    btn.textContent = "验 证 中";
+    say("");
+
+    try {
+      var r = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: user, password: pass })
+      });
+      var d = await r.json();
+      if (!r.ok || !d.ok) {
+        say(d.msg || "账号或密码不正确");
+        btn.disabled = false;
+        btn.textContent = "登 录";
+        return;
+      }
+      // 记住账号只记住名字，密码不落地；勾选"记住"时令牌进 localStorage，否则只活在本标签页
+      var store = document.getElementById("rm").checked ? localStorage : sessionStorage;
+      store.setItem(KEY, d.token);
+      store.setItem(NAME, d.name || user);
+      localStorage.setItem(NAME + "_last", user);
+      say("验证通过，正在进入看板 …", true);
+      setTimeout(function () { location.replace("index.html"); }, 380);
+    } catch (err) {
+      say("连不上后端服务，请确认大屏已启动");
+      btn.disabled = false;
+      btn.textContent = "登 录";
+    }
+  });
+})();
+</script>
+</body>
+</html>
